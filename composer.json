@@ -1,0 +1,35 @@
+{
+    "name": "crosseno/clues",
+    "description": "Language-neutral clue selection, validation, and deterministic assignment for Crosseno crosswords.",
+    "type": "library",
+    "license": "MIT",
+    "repositories": [
+        {"type": "path", "url": "../core", "options": {"symlink": true, "versions": {"crosseno/core": "0.1.0"}}},
+        {"type": "path", "url": "../lexicon", "options": {"symlink": true, "versions": {"crosseno/lexicon": "0.1.0"}}}
+    ],
+    "require": {
+        "php": "^8.5",
+        "ext-mbstring": "*",
+        "crosseno/core": "^0.1",
+        "crosseno/lexicon": "^0.1"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^12.5"
+    },
+    "autoload": {"psr-4": {"Crosseno\\Clues\\": "src/"}},
+    "autoload-dev": {"psr-4": {"Crosseno\\Clues\\Tests\\": "tests/"}},
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "format": "php-cs-fixer fix",
+        "check": ["@lint", "@analyse", "@test"]
+    },
+    "config": {"allow-plugins": {}, "sort-packages": true},
+    "support": {
+        "issues": "https://github.com/Crosseno/clues/issues",
+        "source": "https://github.com/Crosseno/clues"
+    }
+}
