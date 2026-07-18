@@ -12,6 +12,8 @@ use Crosseno\Lexicon\Language\LanguageMatchingPolicy;
 
 final readonly class ClueQuery
 {
+    public const MAXIMUM_RESULTS = 10_000;
+
     /** @var list<ClueType> */
     private array $types;
 
@@ -25,7 +27,7 @@ final readonly class ClueQuery
         array $types = [],
         public int $maximumResults = 100,
     ) {
-        if ($maximumResults < 1 || $maximumResults > 10_000 || !array_is_list($types)) {
+        if ($maximumResults < 1 || $maximumResults > self::MAXIMUM_RESULTS || !array_is_list($types)) {
             throw new InvalidClueValue('Clue query requires a list of types and 1 to 10,000 results.');
         }
         $unique = [];

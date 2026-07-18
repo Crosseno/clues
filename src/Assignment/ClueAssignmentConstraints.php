@@ -67,6 +67,8 @@ final readonly class ClueAssignmentConstraints implements \JsonSerializable
             'maximum_candidates_per_entry' => $this->maximumCandidatesPerEntry,
             'missing_clue_policy' => $this->missingCluePolicy->value,
             'missing_sense_policy' => $this->missingSensePolicy->value,
+            'maximum_clue_bytes' => $this->lengthPolicy->maximumBytes,
+            'maximum_clue_cells' => $this->lengthPolicy->maximumCells,
             'leakage_representation' => $this->leakagePolicy->representation->value,
             'leakage_boundary' => $this->leakagePolicy->boundary->value,
             'unavailable_service_policy' => $this->leakagePolicy->unavailableService->value,
