@@ -29,6 +29,19 @@ $result = $assigner->assign(
 
 Catalogs implement `ClueProviderInterface` and return bounded results for a sense, language policy, and allowed types. The assigner validates every candidate, ranks valid clues with integer scores, uses a versioned SHA-256 tie order, prevents repeated IDs/text, then validates the complete set.
 
+A runtime language pack's storage-neutral lexical catalog can be adapted directly:
+
+```php
+use Crosseno\Clues\Catalog\LexicalCatalogClueProvider;
+
+$provider = new LexicalCatalogClueProvider(
+    $runtimePack->catalog(),
+    $runtimePack->metadata()->stableKeyAlgorithmVersion,
+);
+```
+
+The adapter requires a stable sense-key query, applies the requested language-matching policy and type filter, preserves stable IDs, bounds results, and returns clue-ID order. Catalog records with missing required difficulty or unsupported domain data fail explicitly. See [catalog provider](docs/catalog-provider.md).
+
 `Clue` text is plain UTF-8 text. HTML is never trusted or interpreted by this package; renderers must escape it for their output context. Construction and assignment policies independently enforce byte and Unicode-code-point limits.
 
 ## Language services and validation
@@ -40,3 +53,5 @@ The standard validators cover answer leakage, same-root leakage, unsupported/amb
 ## Boundaries
 
 Assignment runs only after placement. The package does not query clue text in generator search, render HTML, depend on a concrete language pack, expose SQLite records, or provide CMS container/routing configuration.
+
+Ordinary applications normally receive the standard assigner through `crosseno/builder`; direct use remains available for custom policy. The English executable proof is `crosseno/builder/examples/generate-english.php`.
