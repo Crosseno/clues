@@ -35,7 +35,7 @@ final class DeterministicAssignmentTest extends TestCase
             json_encode($first, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
             json_encode($second, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
         );
-        self::assertStringStartsWith('{"algorithm":"deterministic-greedy-clue-assignment-v1+', json_encode($first, JSON_THROW_ON_ERROR));
+        self::assertStringStartsWith('{"algorithm":"deterministic-greedy-clue-assignment-v2+', json_encode($first, JSON_THROW_ON_ERROR));
     }
 
     public function testMissingCluePolicyCanFailOrReturnPartialDiagnostics(): void

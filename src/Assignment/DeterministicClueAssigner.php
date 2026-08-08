@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Crosseno\Clues\Assignment;
 
+use Crosseno\Clues\Contract\AnswerClueProviderInterface;
 use Crosseno\Clues\Contract\ClueAssignerInterface;
 use Crosseno\Clues\Contract\ClueProviderInterface;
 use Crosseno\Clues\Contract\ClueSelectorInterface;
@@ -22,7 +23,7 @@ use Crosseno\Core\Crossword\Crossword;
 
 final readonly class DeterministicClueAssigner implements ClueAssignerInterface
 {
-    public const ALGORITHM_ID = 'deterministic-greedy-clue-assignment-v1';
+    public const ALGORITHM_ID = 'deterministic-greedy-clue-assignment-v2';
 
     public function __construct(
         private ClueValidatorInterface $candidateValidator,
@@ -69,11 +70,18 @@ final readonly class DeterministicClueAssigner implements ClueAssignerInterface
                 $constraints->maximumCandidatesPerEntry,
             );
             $candidates = [];
-            foreach ($provider->provide($query) as $clue) {
+            $provided = $target->senseKey === null
+                ? ($provider instanceof AnswerClueProviderInterface ? $provider->provideForAnswer($target->answer->key, $query) : [])
+                : $provider->provide($query);
+            foreach ($provided as $clue) {
                 if (isset($usedIds[$clue->id->value]) || isset($usedTexts[$clue->text])) {
                     continue;
                 }
-                $candidate = new ClueCandidate($target, $clue);
+                $candidateTarget = $target;
+                if ($target->senseKey === null && $clue->senseKey !== null) {
+                    $candidateTarget = new ClueTarget($target->entryIndex, $target->answer, $clue->senseKey->coreKey, $target->forms());
+                }
+                $candidate = new ClueCandidate($candidateTarget, $clue);
                 if ($this->candidateValidator->validate($candidate, $validationContext) === []) {
                     $candidates[] = $candidate;
                 }
