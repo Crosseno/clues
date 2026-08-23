@@ -3,10 +3,6 @@
     "description": "Language-neutral clue selection, validation, and deterministic assignment for Crosseno crosswords.",
     "type": "library",
     "license": "MIT",
-    "repositories": [
-        {"type": "path", "url": "../core", "options": {"symlink": true, "versions": {"crosseno/core": "0.1.0"}}},
-        {"type": "path", "url": "../lexicon", "options": {"symlink": true, "versions": {"crosseno/lexicon": "0.1.0"}}}
-    ],
     "require": {
         "php": "^8.5",
         "ext-mbstring": "*",

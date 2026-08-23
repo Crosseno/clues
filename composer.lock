@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "502d02dd94100d08b2886db64b11291c",
+    "content-hash": "57d94c1125a56e5f5103ce884371cbff",
     "packages": [
         {
             "name": "crosseno/core",
