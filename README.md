@@ -10,7 +10,7 @@ The package provides bounded clue lookup, validation, scoring, selection, and po
 composer require crosseno/clues
 ```
 
-The local workspace uses path repositories for the sibling `crosseno/core` and `crosseno/lexicon` packages. Published releases use the tagged `^0.1` constraints.
+Published releases resolve `crosseno/core` and `crosseno/lexicon` through tagged `^0.1` constraints. Source-level CI injects checked-out siblings through Composer's global root configuration; the published manifest contains no path repositories.
 
 ## Usage
 
