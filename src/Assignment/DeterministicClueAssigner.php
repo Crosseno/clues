@@ -38,22 +38,15 @@ final readonly class DeterministicClueAssigner implements ClueAssignerInterface
         ClueSeed $seed,
     ): ClueAssignmentResult {
         $targets = [];
+        $answersByEntryIndex = [];
         foreach ($crossword->entries() as $index => $entry) {
+            $answersByEntryIndex[$index] = $entry->answer;
             $targets[] = ['target' => new ClueTarget($index, $entry->answer, $entry->senseKey), 'placement' => $entry->placement->signature()];
         }
         usort($targets, static fn(array $left, array $right): int => $left['placement'] <=> $right['placement']
             ?: $left['target']->answer->key->value <=> $right['target']->answer->key->value
             ?: $left['target']->entryIndex <=> $right['target']->entryIndex);
 
-        $validationContext = new ClueValidationContext(
-            $constraints->language,
-            $constraints->languageMatching,
-            $constraints->targetDifficulty,
-            $constraints->maximumDifficultyDelta,
-            $constraints->lengthPolicy,
-            $constraints->leakagePolicy,
-            $constraints->missingSensePolicy,
-        );
         $constraintJson = json_encode($constraints, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         $usedIds = [];
         $usedTexts = [];
@@ -62,6 +55,22 @@ final readonly class DeterministicClueAssigner implements ClueAssignerInterface
         foreach ($targets as $item) {
             /** @var ClueTarget $target */
             $target = $item['target'];
+            $otherAnswers = [];
+            foreach ($answersByEntryIndex as $entryIndex => $answer) {
+                if ($entryIndex !== $target->entryIndex) {
+                    $otherAnswers[] = $answer;
+                }
+            }
+            $validationContext = new ClueValidationContext(
+                $constraints->language,
+                $constraints->languageMatching,
+                $constraints->targetDifficulty,
+                $constraints->maximumDifficultyDelta,
+                $constraints->lengthPolicy,
+                $constraints->leakagePolicy,
+                $constraints->missingSensePolicy,
+                $otherAnswers,
+            );
             $query = new ClueQuery(
                 $target->senseKey,
                 $constraints->language,
@@ -107,6 +116,8 @@ final readonly class DeterministicClueAssigner implements ClueAssignerInterface
             \count($crossword->entries()),
             $constraints->targetDifficulty,
             $constraints->maximumMeanDifficultyDelta,
+            $answersByEntryIndex,
+            $constraints->leakagePolicy,
         ));
 
         // The standard set validator already reports missing coverage once.

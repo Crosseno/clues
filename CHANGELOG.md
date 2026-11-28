@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2 - 2026-11-28
+
+- Add `ValidationCode::CrossEntryLeakage` and shared `LeakageMatcher` supporting normalized tokens, lemmas, display text, and multi-word answer spans.
+- Extend `ClueValidationContext`, `LeakageClueValidator`, `ClueSetValidationContext`, `StandardClueSetValidator`, and `DeterministicClueAssigner` to detect and avoid cross-entry clue leakage.
+
 ## 0.1.0 - Unreleased
 
 - Add clue models, storage-neutral providers, selection and scoring contracts.

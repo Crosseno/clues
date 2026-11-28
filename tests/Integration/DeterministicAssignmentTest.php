@@ -10,6 +10,15 @@ use Crosseno\Clues\Assignment\MissingCluePolicy;
 use Crosseno\Clues\Exception\ClueAssignmentFailed;
 use Crosseno\Clues\InMemory\InMemoryClueCatalog;
 use Crosseno\Clues\Tests\Support\FixtureFactory;
+use Crosseno\Core\Crossword\Crossword;
+use Crosseno\Core\Crossword\CrosswordEntry;
+use Crosseno\Core\Crossword\DuplicatePlacementPolicy;
+use Crosseno\Core\Grid\Direction;
+use Crosseno\Core\Grid\Grid;
+use Crosseno\Core\Grid\GridDimensions;
+use Crosseno\Core\Grid\Placement;
+use Crosseno\Core\Grid\Position;
+use Crosseno\Core\ResourceLimits;
 use Crosseno\Lexicon\Language\LanguageCode;
 use Crosseno\Lexicon\Language\Rfc4647LanguageMatcher;
 use PHPUnit\Framework\TestCase;
@@ -60,5 +69,44 @@ final class DeterministicAssignmentTest extends TestCase
         );
         self::assertFalse($result->isValid());
         self::assertCount(1, $result->clueSet->assignments());
+    }
+
+    public function testCrossEntryLeakageAvoidsLeakingAlternativeAndFailsWhenOnlyLeakingClueExists(): void
+    {
+        $limits = ResourceLimits::standard();
+        $hello = FixtureFactory::answer('answer-hello', 'HELLO');
+        $aloha = FixtureFactory::answer('answer-aloha', 'ALOHA');
+        $crossword = new Crossword(
+            Grid::empty(new GridDimensions(2, 5), $limits),
+            [
+                new CrosswordEntry($hello, new Placement(new Position(0, 0), Direction::Horizontal, 5, $limits), FixtureFactory::sense('hello')->coreKey),
+                new CrosswordEntry($aloha, new Placement(new Position(1, 0), Direction::Horizontal, 5, $limits), FixtureFactory::sense('aloha')->coreKey),
+            ],
+            DuplicatePlacementPolicy::Forbid,
+            $limits,
+        );
+
+        $helloClue = FixtureFactory::clue('hello-1', 'Friendly greeting', FixtureFactory::sense('hello'));
+        $leakingAloha = FixtureFactory::clue('aloha-leak', 'Hello in Honolulu', FixtureFactory::sense('aloha'));
+        $cleanAloha = FixtureFactory::clue('aloha-clean', 'Hawaiian greeting', FixtureFactory::sense('aloha'));
+        $assigner = FixtureFactory::assigner();
+        $constraints = new ClueAssignmentConstraints(new LanguageCode('en'));
+
+        $mixedResult = $assigner->assign(
+            $crossword,
+            new InMemoryClueCatalog([$helloClue, $leakingAloha, $cleanAloha], new Rfc4647LanguageMatcher()),
+            $constraints,
+            new ClueSeed('cross-leak-seed'),
+        );
+        self::assertTrue($mixedResult->isValid());
+        self::assertSame('aloha-clean', $mixedResult->clueSet->assignments()[1]->clue->id->value);
+
+        $this->expectException(ClueAssignmentFailed::class);
+        $assigner->assign(
+            $crossword,
+            new InMemoryClueCatalog([$helloClue, $leakingAloha], new Rfc4647LanguageMatcher()),
+            $constraints,
+            new ClueSeed('cross-leak-seed'),
+        );
     }
 }

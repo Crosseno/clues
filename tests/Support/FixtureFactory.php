@@ -73,16 +73,21 @@ final class FixtureFactory
         );
     }
 
-    public static function validator(): ClueValidatorInterface
+    public static function languageServices(): InMemoryLanguageServiceProvider
     {
         $services = new LeakageLanguageServices(new TestNormalizer(), new TestEquivalence());
 
+        return new InMemoryLanguageServiceProvider(['en' => $services, 'en-GB' => $services]);
+    }
+
+    public static function validator(): ClueValidatorInterface
+    {
         return new CompositeClueValidator([
             new LanguageClueValidator(new Rfc4647LanguageMatcher()),
             new SenseClueValidator(),
             new LengthClueValidator(),
             new DifficultyClueValidator(),
-            new LeakageClueValidator(new InMemoryLanguageServiceProvider(['en' => $services, 'en-GB' => $services])),
+            new LeakageClueValidator(self::languageServices()),
         ]);
     }
 
@@ -91,15 +96,17 @@ final class FixtureFactory
         return new DeterministicClueAssigner(
             self::validator(),
             new DeterministicClueSelector(new DifficultyClueScorer()),
-            new StandardClueSetValidator(),
+            new StandardClueSetValidator(self::languageServices()),
         );
     }
 
-    private static function answer(string $key, string $text): Answer
+    public static function answer(string $key, string $text): Answer
     {
+        $cellText = (string) preg_replace('/\s+/u', '', $text);
+
         return new Answer(
             new AnswerKey($key),
-            array_map(static fn(string $cell): CellSymbol => new CellSymbol($cell), str_split($text)),
+            array_map(static fn(string $cell): CellSymbol => new CellSymbol($cell), str_split($cellText)),
             $text,
             ResourceLimits::standard(),
         );

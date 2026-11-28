@@ -27,10 +27,10 @@ final readonly class LeakageClueValidator implements ClueValidatorInterface
             array_push($answers, ...$candidate->target->forms());
         }
 
-        $clueTokens = self::tokens($candidate->clue->text);
+        $clueTokens = LeakageMatcher::tokens($candidate->clue->text);
         foreach ($answers as $answer) {
             if ($policy->representation === LeakageRepresentation::DisplayText) {
-                if ($this->matches($candidate->clue->text, $clueTokens, $answer, $policy->boundary)) {
+                if (LeakageMatcher::matchesDisplayText($candidate->clue->text, $clueTokens, $answer, $policy->boundary)) {
                     return [new ValidationViolation(ValidationCode::AnswerLeakage, 'Clue text exposes the answer display text.', $candidate->clue->id)];
                 }
                 continue;
@@ -38,7 +38,7 @@ final readonly class LeakageClueValidator implements ClueValidatorInterface
 
             /** @var LeakageLanguageServices $languageServices */
             $normalizedAnswers = [$languageServices->normalizer->normalize($answer)];
-            foreach (self::tokens($answer) as $answerToken) {
+            foreach (LeakageMatcher::tokens($answer) as $answerToken) {
                 $normalizedAnswers[] = $languageServices->normalizer->normalize($answerToken);
             }
             $normalizedAnswers = array_values(array_unique($normalizedAnswers));
@@ -50,40 +50,13 @@ final readonly class LeakageClueValidator implements ClueValidatorInterface
                         return [new ValidationViolation(ValidationCode::SameRootLeakage, 'Clue text contains a lexical form with the answer root.', $candidate->clue->id)];
                     }
                     if ($policy->representation !== LeakageRepresentation::Lemmas
-                        && $this->normalizedMatches($normalizedToken, $normalizedAnswer, $policy->boundary)) {
+                        && LeakageMatcher::normalizedMatches($normalizedToken, $normalizedAnswer, $policy->boundary)) {
                         return [new ValidationViolation(ValidationCode::AnswerLeakage, 'Clue text exposes a normalized answer form.', $candidate->clue->id)];
                     }
                 }
             }
         }
 
-        return [];
-    }
-
-    /** @param list<string> $tokens */
-    private function matches(string $clueText, array $tokens, string $answer, LeakageBoundary $boundary): bool
-    {
-        if ($boundary === LeakageBoundary::Substring) {
-            return str_contains($clueText, $answer);
-        }
-
-        if (\in_array($answer, $tokens, true)) {
-            return true;
-        }
-
-        return preg_match('/(?<![\p{L}\p{M}\p{N}])' . preg_quote($answer, '/') . '(?![\p{L}\p{M}\p{N}])/u', $clueText) === 1;
-    }
-
-    private function normalizedMatches(string $token, string $answer, LeakageBoundary $boundary): bool
-    {
-        return $boundary === LeakageBoundary::Substring ? str_contains($token, $answer) : $token === $answer;
-    }
-
-    /** @return list<string> */
-    private static function tokens(string $text): array
-    {
-        preg_match_all('/[\p{L}\p{M}\p{N}]+(?:[\x{2019}\x{0027}-][\p{L}\p{M}\p{N}]+)*/u', $text, $matches);
-
-        return $matches[0];
+        return LeakageMatcher::findCrossEntryViolations($candidate->clue, $context->otherAnswers(), $policy, $this->services);
     }
 }
