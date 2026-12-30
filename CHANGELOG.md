@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 - 2026-12-30
+
+- Add `SuffixStemEquivalence` validation helper and unit tests.
+
 ## 0.1.2 - 2026-11-28
 
 - Add `ValidationCode::CrossEntryLeakage` and shared `LeakageMatcher` supporting normalized tokens, lemmas, display text, and multi-word answer spans.
